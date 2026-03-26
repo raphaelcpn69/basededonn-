@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bases de Données — Cours & QCM</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161921;
+    --surface2: #1e2330;
+    --border: #2a3045;
+    --accent: #5b8dee;
+    --accent2: #3dd6ac;
+    --accent3: #f7c355;
+    --accent4: #f06a6a;
+    --accent5: #b57bee;
+    --text: #e8eaf2;
+    --muted: #6e7a96;
+    --muted2: #9aa3b8;
+    --correct: #2e6b52;
+    --correct-light: #3dd6ac;
+    --wrong: #6b2e2e;
+    --wrong-light: #f06a6a;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ─── NAVIGATION ─── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,15,20,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+  }
+  .nav-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 10px 0;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-btn.active, .nav-btn:hover {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  /* ─── LAYOUT ─── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    text-align: center;
+    padding: 48px 16px 32px;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(91,141,238,0.2), rgba(61,214,172,0.2));
+    border: 1px solid rgba(91,141,238,0.4);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 6vw, 40px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e8eaf2 0%, #5b8dee 50%, #3dd6ac 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    color: var(--muted2);
+    font-size: 15px;
+    max-width: 480px;
+    margin: 0 auto 28px;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── SECTION TITLES ─── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 36px 0 20px;
+  }
+  .section-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .section-num.green { background: var(--accent2); color: #0d0f14; }
+  .section-num.yellow { background: var(--accent3); color: #0d0f14; }
+  .section-num.red { background: var(--accent4); }
+  .section-num.purple { background: var(--accent5); }
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 20px 0 10px;
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-accent {
+    border-left: 3px solid var(--accent);
+  }
+  .card-green { border-left: 3px solid var(--accent2); }
+  .card-yellow { border-left: 3px solid var(--accent3); }
+  .card-red { border-left: 3px solid var(--accent4); }
+  .card-purple { border-left: 3px solid var(--accent5); }
+
+  .card p { color: var(--muted2); margin-bottom: 8px; }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* ─── HIGHLIGHT BOX ─── */
+  .highlight {
+    background: rgba(91,141,238,0.08);
+    border: 1px solid rgba(91,141,238,0.25);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin: 14px 0;
+    color: var(--muted2);
+    font-size: 14px;
+  }
+  .highlight strong { color: var(--accent); font-weight: 600; }
+
+  .highlight-green {
+    background: rgba(61,214,172,0.08);
+    border: 1px solid rgba(61,214,172,0.25);
+  }
+  .highlight-green strong { color: var(--accent2); }
+
+  .highlight-yellow {
+    background: rgba(247,195,85,0.08);
+    border: 1px solid rgba(247,195,85,0.25);
+  }
+  .highlight-yellow strong { color: var(--accent3); }
+
+  /* ─── TABLE ─── */
+  .table-wrap { overflow-x: auto; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--surface2);
+    color: var(--muted2);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted2);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td strong { color: var(--text); font-weight: 600; }
+  td .tag {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+  }
+
+  /* ─── GRID 2-COL ─── */
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .mini-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+  .mini-card .label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .mini-card p { font-size: 13px; color: var(--muted2); margin: 0; }
+
+  /* ─── DIAGRAM TABLES ─── */
+  .db-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    font-size: 13px;
+    margin: 8px 0;
+  }
+  .db-table .db-title {
+    background: var(--accent);
+    color: white;
+    padding: 8px 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .db-table .db-title.green { background: var(--accent2); color: #0d0f14; }
+  .db-table .db-title.yellow { background: var(--accent3); color: #0d0f14; }
+  .db-table .db-title.purple { background: var(--accent5); }
+  .db-table .db-row {
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .db-table .db-row:last-child { border-bottom: none; }
+  .db-table .db-row .pk { color: var(--accent3); font-size: 11px; }
+  .db-table .db-row .fk { color: var(--accent2); font-size: 11px; }
+
+  .relation-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+  }
+  .rel-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .rel-arrow span { font-size: 18px; line-height: 1; }
+
+  /* ─── CODE BLOCK ─── */
+  .code-block {
+    background: #0a0c11;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #cdd6f4;
+    overflow-x: auto;
+    margin: 12px 0;
+    line-height: 1.6;
+  }
+  .code-block .kw { color: #89b4fa; }
+  .code-block .str { color: #a6e3a1; }
+  .code-block .field { color: #f5c2e7; }
+  .code-block .comment { color: #6c7086; }
+
+  /* ─── PILL TAGS ─── */
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .pill-blue { background: rgba(91,141,238,0.15); color: var(--accent); border: 1px solid rgba(91,141,238,0.3); }
+  .pill-green { background: rgba(61,214,172,0.15); color: var(--accent2); border: 1px solid rgba(61,214,172,0.3); }
+  .pill-yellow { background: rgba(247,195,85,0.15); color: var(--accent3); border: 1px solid rgba(247,195,85,0.3); }
+  .pill-red { background: rgba(240,106,106,0.15); color: var(--accent4); border: 1px solid rgba(240,106,106,0.3); }
+  .pill-purple { background: rgba(181,123,238,0.15); color: var(--accent5); border: 1px solid rgba(181,123,238,0.3); }
+
+  /* ─── RETENIR BOX ─── */
+  .retenir {
+    background: linear-gradient(135deg, rgba(91,141,238,0.08), rgba(61,214,172,0.08));
+    border: 1px solid rgba(91,141,238,0.3);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin: 18px 0;
+    position: relative;
+  }
+  .retenir::before {
+    content: "💡 À retenir";
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .retenir p { color: var(--muted2); font-size: 14px; margin: 0; }
+  .retenir strong { color: var(--text); font-weight: 600; }
+
+  /* ─── QCM STYLES ─── */
+  .qcm-header {
+    text-align: center;
+    padding: 32px 16px 24px;
+  }
+  .qcm-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .qcm-header p { color: var(--muted2); font-size: 14px; }
+
+  .progress-bar-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .progress-info .q-count { color: var(--accent); font-weight: 600; }
+  .progress-info .score-live { color: var(--muted2); }
+  .progress-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .question-card.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .q-category {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .q-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .q-text code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--surface2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--accent2);
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    color: var(--muted2);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(91,141,238,0.08);
+  }
+  .option-letter {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+  }
+
+  .option-btn.correct {
+    background: rgba(61,214,172,0.12);
+    border-color: var(--accent2);
+    color: var(--text);
+  }
+  .option-btn.correct .option-letter {
+    background: var(--accent2);
+    color: #0d0f14;
+  }
+  .option-btn.wrong {
+    background: rgba(240,106,106,0.1);
+    border-color: var(--accent4);
+    color: var(--muted2);
+  }
+  .option-btn.wrong .option-letter {
+    background: var(--accent4);
+    color: white;
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .explanation {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted2);
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--text); }
+  .explanation.wrong-exp { border-left-color: var(--accent4); }
+
+  .next-btn {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    display: none;
+    transition: all 0.2s;
+  }
+  .next-btn:hover { background: #4a7dd8; transform: translateY(-1px); }
+  .next-btn.show { display: block; animation: fadeIn 0.3s ease; }
+
+  /* ─── RESULTS ─── */
+  .results-page {
+    text-align: center;
+    padding: 32px 16px;
+    display: none;
+  }
+  .results-page.show { display: block; animation: fadeIn 0.4s ease; }
+
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid var(--accent2);
+    background: rgba(61,214,172,0.08);
+  }
+  .score-circle .big-num {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent2);
+    line-height: 1;
+  }
+  .score-circle .denom {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .results-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .results-sub { color: var(--muted2); margin-bottom: 28px; }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+  .result-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+  .result-stat .val {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .result-stat .lbl { font-size: 12px; color: var(--muted); }
+  .result-stat.correct-s .val { color: var(--accent2); }
+  .result-stat.wrong-s .val { color: var(--accent4); }
+
+  .review-section { text-align: left; margin-bottom: 24px; }
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .review-item.r-correct { border-left: 3px solid var(--accent2); }
+  .review-item.r-wrong { border-left: 3px solid var(--accent4); }
+  .review-item .r-q { font-weight: 600; color: var(--text); margin-bottom: 6px; font-size: 14px; }
+  .review-item .r-your { color: var(--accent4); margin-bottom: 3px; }
+  .review-item .r-good { color: var(--accent2); }
+  .review-item .r-exp { color: var(--muted); margin-top: 6px; font-size: 12px; padding-top: 6px; border-top: 1px solid var(--border); }
+
+  .restart-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 16px 32px;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+  .restart-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+  .go-cours-btn {
+    background: var(--surface);
+    color: var(--muted2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 24px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+  }
+  .go-cours-btn:hover { color: var(--text); border-color: var(--muted); }
+
+  /* ─── FICHE MEMO ─── */
+  .memo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  @media (max-width: 460px) { .memo-grid { grid-template-columns: 1fr; } }
+  .memo-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+  .memo-item .m-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .memo-item p { font-size: 12px; color: var(--muted2); margin: 0; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showPage('cours')">📖 Cours</button>
+    <button class="nav-btn" onclick="showPage('qcm')">🧠 QCM</button>
+    <button class="nav-btn" onclick="showPage('memo')">📋 Mémo</button>
+  </div>
+</nav>
+
+
+<!-- ════════════════════════════════════
+     PAGE : COURS
+════════════════════════════════════ -->
+<div id="page-cours" class="page active">
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">Cours IUT · Roanne</div>
+    <h1>Bases de Données</h1>
+    <p>Tout comprendre, de l'idée à la base de données opérationnelle — expliqué simplement.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">10</div><div class="stat-label">Chapitres</div></div>
+      <div class="stat"><div class="stat-num">25</div><div class="stat-label">Questions QCM</div></div>
+      <div class="stat"><div class="stat-num">1</div><div class="stat-label">Fichier offline</div></div>
+    </div>
+  </div>
+
+  <!-- CH 1 -->
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <h2>C'est quoi une Base de Données ?</h2>
+  </div>
+
+  <p style="color:var(--muted2);margin-bottom:14px;">Imagine une chambre parfaitement rangée. Tu sais exactement où est chaque affaire. Une <strong style="color:var(--text)">base de données</strong>, c'est pareil — un endroit super organisé pour stocker des informations dans un ordinateur.</p>
+
+  <div class="card card-accent">
+    <p><strong style="color:var(--text)">Définition :</strong> Un ensemble structuré de données apparentées qui modélisent un univers réel. Elle est faite pour enregistrer des faits et des opérations au sein d'un organisme (entreprise, banque, hôpital…).</p>
+  </div>
+
+  <div class="card card-purple">
+    <p><strong style="color:var(--text)">SGBD</strong> (Système de Gestion de Base de Données) : le logiciel qui gère la base. Il permet à <strong style="color:var(--text)">plusieurs utilisateurs simultanément</strong> d'y accéder. Apparu dans les années 60 chez IBM.</p>
+  </div>
+
+  <div class="highlight highlight-yellow">
+    <strong>Le problème avant les BD :</strong> On avait X fichiers séparés. Le client "Pierre Dupont" était écrit 50 fois dans 50 fichiers → c'est la <strong>redondance</strong>. Si Pierre change d'adresse, il faut modifier 50 fichiers. Cauchemar ! La base de données n'écrit Pierre qu'<strong>une seule fois</strong>.
+  </div>
+
+  <!-- CH 2 -->
+  <div class="section-header">
+    <div class="section-num green">2</div>
+    <h2>Les 8 Rôles d'un SGBD</h2>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>#</th><th>Rôle</th><th>Ce que ça fait</th></tr>
+      <tr><td>1</td><td><strong>Décrire</strong></td><td>Définir la structure : quels champs, quels types</td></tr>
+      <tr><td>2</td><td><strong>Manipuler</strong></td><td>Ajouter, modifier, supprimer, chercher des données</td></tr>
+      <tr><td>3</td><td><strong>Contrôler</strong></td><td>Vérifier la validité des données (intégrité + droits)</td></tr>
+      <tr><td>4</td><td><strong>Partager</strong></td><td>Plusieurs utilisateurs en même temps (transactions)</td></tr>
+      <tr><td>5</td><td><strong>Sécuriser</strong></td><td>Reprise après panne, journalisation</td></tr>
+      <tr><td>6</td><td><strong>Indép. physique</strong></td><td>Changer le stockage sans toucher aux applications</td></tr>
+      <tr><td>7</td><td><strong>Indép. logique</strong></td><td>Plusieurs vues différentes sur les mêmes données</td></tr>
+      <tr><td>8</td><td><strong>Index</strong></td><td>Accélérer les recherches (comme l'index d'un livre)</td></tr>
+    </table>
+  </div>
+
+  <div class="retenir">
+    <p>L'index est comme l'index d'un livre : au lieu de lire toutes les pages, tu vas directement à la bonne. <strong>Attention :</strong> trop d'index = base plus lente ! Utiliser avec parcimonie.</p>
+  </div>
+
+  <!-- CH 3 -->
+  <div class="section-header">
+    <div class="section-num yellow">3</div>
+    <h2>Le MCD — Modéliser avant de construire</h2>
+  </div>
+
+  <p style="color:var(--muted2);margin-bottom:14px;">Avant de construire une maison, l'architecte fait les plans. Pour une base de données, c'est pareil : on dessine d'abord le <strong style="color:var(--text)">MCD</strong> (Modèle Conceptuel de Données). La méthode utilisée en France s'appelle <strong style="color:var(--accent5)">MERISE</strong>.</p>
+
+  <div class="highlight">
+    <strong>MERISE</strong> a 3 niveaux : Conceptuel → <strong>MCD</strong> · Logique → MLD · Physique → MPD. On travaille surtout le niveau Conceptuel.
+  </div>
+
+  <div class="highlight highlight-green">
+    <strong>La règle d'or :</strong> Idée → MCD (phase théorique) → Base de données (sur logiciel) → Outils (formulaires, requêtes). C'est toujours dans cet ordre !
+  </div>
+
+  <h3>Les 5 éléments d'un MCD</h3>
+
+  <div class="card card-accent">
+    <p><strong style="color:var(--accent)">① Table (Entité)</strong> — Un objet du monde réel qu'on veut stocker. Exemples : <span class="tag">Auteur</span> <span class="tag">Livre</span> <span class="tag">Client</span> <span class="tag">Produit</span>. Dans la base, c'est un tableau avec des lignes (enregistrements) et colonnes (champs).</p>
+  </div>
+  <div class="card card-purple">
+    <p><strong style="color:var(--accent5)">② Champs (Attributs)</strong> — Les colonnes de la table. Pour un Auteur : Nom, Prénom, Style, Nationalité, Âge. Chaque champ a un type (texte, nombre, date…).</p>
+  </div>
+  <div class="card card-yellow">
+    <p><strong style="color:var(--accent3)">③ Clé primaire 🔑</strong> — L'identifiant unique de chaque ligne. Comme ton N° de Sécurité Sociale : unique au monde. Exemple : N° d'auteur, Code client. On l'ajoute en haut de la liste des champs.</p>
+  </div>
+  <div class="card card-green">
+    <p><strong style="color:var(--accent2)">④ Clé étrangère 🔗</strong> — Le pont entre deux tables. Si un livre est écrit par un auteur, on met le "N° de l'auteur" dans la table Livre. Ce numéro venant d'une autre table, c'est une clé étrangère.</p>
+  </div>
+  <div class="card card-red">
+    <p><strong style="color:var(--accent4)">⑤ Cardinalités</strong> — Combien d'éléments sont liés ? "1 auteur peut écrire N livres, 1 livre a 1 seul auteur" = cardinalité 1-N. La règle : <strong style="color:var(--text)">1 côté clé primaire, N côté clé étrangère.</strong></p>
+  </div>
+
+  <!-- CH 4 -->
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <h2>Les Types de Données</h2>
+  </div>
+
+  <p style="color:var(--muted2);margin-bottom:14px;">Chaque champ doit déclarer le <strong style="color:var(--text)">type</strong> de données qu'il accepte. C'est crucial pour l'intégrité de domaine.</p>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Type</th><th>Sous-types importants</th><th>Usage</th></tr>
+      <tr><td><strong>Texte</strong></td><td><span class="tag">Court</span> <span class="tag">Mémo</span> <span class="tag">Enrichi</span></td><td>Noms, adresses, descriptions</td></tr>
+      <tr><td><strong>Nombre</strong></td><td><span class="tag">Byte (0-255)</span> <span class="tag">Entier long</span> <span class="tag">Réel double</span></td><td>Quantités, distances, calculs</td></tr>
+      <tr><td><strong>Date/Heure</strong></td><td><span class="tag">Date abrégée</span> <span class="tag">Date complète</span> <span class="tag">Heure 24h</span></td><td>Naissances, rendez-vous, délais</td></tr>
+      <tr><td><strong>Oui/Non</strong></td><td><span class="tag">Case à cocher</span> <span class="tag">Vrai/Faux</span> <span class="tag">Actif/Inactif</span></td><td>Abonné, disponible, validé</td></tr>
+      <tr><td><strong>Devise</strong></td><td>—</td><td>Prix, salaires, montants</td></tr>
+      <tr><td><strong>Liste de choix</strong></td><td>—</td><td>Couleurs, villes, catégories prédéfinies</td></tr>
+    </table>
+  </div>
+
+  <!-- CH 5 -->
+  <div class="section-header">
+    <div class="section-num green">5</div>
+    <h2>Clé Primaire et Clé Étrangère</h2>
+  </div>
+
+  <div class="grid2">
+    <div class="mini-card">
+      <div class="label" style="color:var(--accent3)">🔑 Clé Primaire</div>
+      <p>Identifiant <strong style="color:var(--text)">unique</strong> de chaque ligne. Doit être unique et non NULL. Une seule clé primaire par table. Peut être composée de plusieurs champs.</p>
+    </div>
+    <div class="mini-card">
+      <div class="label" style="color:var(--accent2)">🔗 Clé Étrangère</div>
+      <p>Pointe vers la clé primaire d'une <strong style="color:var(--text)">autre table</strong>. Crée le lien. Peut être NULL (si la relation est optionnelle).</p>
+    </div>
+  </div>
+
+  <div class="relation-wrap">
+    <div class="db-table" style="flex:1;min-width:140px">
+      <div class="db-title">AUTEUR</div>
+      <div class="db-row"><span class="pk">🔑</span> N° auteur</div>
+      <div class="db-row">Nom</div>
+      <div class="db-row">Prénom</div>
+    </div>
+    <div class="rel-arrow">
+      <span style="font-size:11px;color:var(--muted)">1</span>
+      <span>→</span>
+      <span style="font-size:11px;color:var(--muted)">∞</span>
+    </div>
+    <div class="db-table" style="flex:1;min-width:140px">
+      <div class="db-title green">LIVRE</div>
+      <div class="db-row"><span class="pk">🔑</span> N° livre</div>
+      <div class="db-row">Titre</div>
+      <div class="db-row"><span class="fk">🔗</span> N° auteur</div>
+    </div>
+  </div>
+
+  <div class="retenir">
+    <p>La règle : <strong>1 côté clé primaire</strong> (table Auteur), <strong>N côté clé étrangère</strong> (table Livre). Un auteur peut avoir plusieurs livres ; un livre n'a qu'un auteur.</p>
+  </div>
+
+  <!-- CH 6 -->
+  <div class="section-header">
+    <div class="section-num yellow">6</div>
+    <h2>Les Cardinalités (1-1, 1-N, N-N)</h2>
+  </div>
+
+  <div class="card card-accent">
+    <h3 style="color:var(--accent);margin:0 0 8px">Cas 1 → N (le plus fréquent)</h3>
+    <p>1 département contient N employés. 1 employé appartient à 1 seul département.</p>
+    <p style="margin-top:8px">👉 La clé étrangère va dans la table côté "N" (Employé reçoit le code département).</p>
+  </div>
+
+  <div class="card card-purple">
+    <h3 style="color:var(--accent5);margin:0 0 8px">Cas 1 → 1 (rare)</h3>
+    <p>1 employé occupe 1 bureau. 1 bureau est occupé par 1 seul employé. La clé étrangère peut aller dans l'une ou l'autre table.</p>
+  </div>
+
+  <div class="card card-red">
+    <h3 style="color:var(--accent4);margin:0 0 8px">Cas N → N ⚠️ (nécessite une table intermédiaire !)</h3>
+    <p>1 client peut commander N produits ET 1 produit peut être commandé par N clients. On ne peut pas simplement mettre une clé étrangère quelque part → il faut créer une <strong style="color:var(--text)">table intermédiaire</strong>.</p>
+  </div>
+
+  <!-- CH 7 -->
+  <div class="section-header">
+    <div class="section-num red">7</div>
+    <h2>La Relation N-N et la Table Intermédiaire</h2>
+  </div>
+
+  <p style="color:var(--muted2);margin-bottom:14px;">La table intermédiaire (aussi appelée table de jonction) se place au milieu des deux tables N-N. Elle contient les clés étrangères des deux tables, plus des données propres à la relation.</p>
+
+  <div class="relation-wrap" style="align-items:flex-start">
+    <div class="db-table" style="flex:1;min-width:110px">
+      <div class="db-title">CLIENT</div>
+      <div class="db-row"><span class="pk">🔑</span> Code clt</div>
+      <div class="db-row">Nom</div>
+      <div class="db-row">Prénom</div>
+    </div>
+    <div class="rel-arrow" style="padding-top:30px">
+      <span style="font-size:11px;color:var(--muted)">1</span>
+      <span>→</span>
+      <span style="font-size:11px;color:var(--muted)">∞</span>
+    </div>
+    <div class="db-table" style="flex:1;min-width:120px;border-color:var(--accent);">
+      <div class="db-title" style="background:var(--accent)">COMMANDE</div>
+      <div class="db-row"><span class="pk">🔑</span> N° cde</div>
+      <div class="db-row">Date</div>
+      <div class="db-row">Qté</div>
+      <div class="db-row"><span class="fk">🔗</span> Code clt</div>
+      <div class="db-row"><span class="fk">🔗</span> Code pdt</div>
+    </div>
+    <div class="rel-arrow" style="padding-top:30px">
+      <span style="font-size:11px;color:var(--muted)">∞</span>
+      <span>←</span>
+      <span style="font-size:11px;color:var(--muted)">1</span>
+    </div>
+    <div class="db-table" style="flex:1;min-width:110px">
+      <div class="db-title yellow">PRODUIT</div>
+      <div class="db-row"><span class="pk">🔑</span> Code pdt</div>
+      <div class="db-row">Libellé</div>
+      <div class="db-row">Prix</div>
+    </div>
+  </div>
+
+  <div class="retenir">
+    <p><strong>1 client peut avoir plusieurs commandes</strong> · <strong>1 produit peut figurer sur plusieurs commandes</strong> → Donc 1 client peut commander plusieurs produits différents ! La table Commande résout le N-N.</p>
+  </div>
+
+  <!-- CH 8 -->
+  <div class="section-header">
+    <div class="section-num purple">8</div>
+    <h2>L'Intégrité — Les 3 Règles d'or</h2>
+  </div>
+
+  <div class="card card-purple">
+    <h3 style="color:var(--accent5);margin:0 0 8px">1. Intégrité de domaine</h3>
+    <p>Chaque champ n'accepte que le bon type de valeurs. Un champ <span class="tag">Date</span> refuse "bonjour". Un champ <span class="tag">Nombre</span> refuse "Paris". Le SGBD vérifie automatiquement.</p>
+  </div>
+
+  <div class="card card-accent">
+    <h3 style="color:var(--accent);margin:0 0 8px">2. Intégrité de clé</h3>
+    <p>La clé primaire doit être :</p>
+    <p>• <strong style="color:var(--text)">Unique</strong> — pas deux lignes avec le même N° auteur</p>
+    <p>• <strong style="color:var(--text)">Non NULL</strong> — la clé ne peut pas être vide</p>
+  </div>
+
+  <div class="card card-green">
+    <h3 style="color:var(--accent2);margin:0 0 8px">3. Intégrité référentielle</h3>
+    <p>La clé étrangère doit pointer vers quelque chose qui existe. Un livre doit avoir un auteur existant dans la table Auteur. <strong style="color:var(--text)">Impossible d'effacer un auteur si ses livres existent encore.</strong></p>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+      <p><strong style="color:var(--text)">Options en cascade :</strong></p>
+      <p>🔄 <strong style="color:var(--text)">Mettre à jour en cascade</strong> : modifier la clé primaire met à jour automatiquement toutes les clés étrangères qui s'y réfèrent.</p>
+      <p>🗑️ <strong style="color:var(--text)">Effacer en cascade</strong> : supprimer un auteur supprime automatiquement tous ses livres (mais pas l'inverse).</p>
+    </div>
+  </div>
+
+  <div class="highlight highlight-yellow">
+    <strong>Pourquoi l'intégrité est si importante ?</strong> Elle justifie à elle seule l'usage d'un SGBD — ce qu'un tableur (Excel) ne peut pas faire nativement. C'est la grande force des bases de données !
+  </div>
+
+  <!-- CH 9 -->
+  <div class="section-header">
+    <div class="section-num">9</div>
+    <h2>Présentation des Données</h2>
+  </div>
+
+  <div class="grid2">
+    <div class="mini-card">
+      <div class="label" style="color:var(--accent)">📝 Formulaires</div>
+      <p>Écrans à remplir pour <strong style="color:var(--text)">saisir des données</strong> dans les tables. Interface entre l'humain et la base. Comme un formulaire d'inscription en ligne.</p>
+    </div>
+    <div class="mini-card">
+      <div class="label" style="color:var(--accent2)">🖨️ États (Rapports)</div>
+      <p>Documents <strong style="color:var(--text)">imprimables ou affichables</strong>. Ils lisent les données des tables et les présentent joliment. Ex : facture client, bulletin de salaire.</p>
+    </div>
+  </div>
+
+  <div class="retenir">
+    <p>Formulaire <strong>→ remplit →</strong> Table <strong>→ retranscrit →</strong> État. Le formulaire entre les données, l'état les ressort présentées.</p>
+  </div>
+
+  <!-- CH 10 -->
+  <div class="section-header">
+    <div class="section-num green">10</div>
+    <h2>Interroger la Base avec SQL</h2>
+  </div>
+
+  <p style="color:var(--muted2);margin-bottom:14px;">Pour retrouver des informations, on utilise des <strong style="color:var(--text)">requêtes</strong>. Il y a deux méthodes :</p>
+
+  <div class="grid2">
+    <div class="mini-card">
+      <div class="label" style="color:var(--accent)">Méthode 1</div>
+      <p><strong style="color:var(--text)">SQL</strong> (Structured Query Language). Langage universel. Toutes les BD le comprennent.</p>
+    </div>
+    <div class="mini-card">
+      <div class="label" style="color:var(--accent2)">Méthode 2</div>
+      <p><strong style="color:var(--text)">Requêtes pré-enregistrées</strong>. Interface visuelle dans Access. Sans écrire de code.</p>
+    </div>
+  </div>
+
+  <p style="color:var(--muted2);margin:14px 0 8px">Exemple de requête SQL :</p>
+  <div class="code-block">
+<span class="kw">SELECT</span> <span class="field">Nom</span>, <span class="field">Prénom</span><br>
+<span class="kw">FROM</span> Auteur<br>
+<span class="kw">WHERE</span> Nationalité = <span class="str">'Français'</span>;<br><br>
+<span class="comment">-- Se lit : "Donne-moi le Nom et Prénom</span><br>
+<span class="comment">--          des auteurs de nationalité française"</span>
+  </div>
+
+  <div class="highlight highlight-green">
+    <strong>Résultat mono-table :</strong> on interroge une seule table (simple). <strong>Résultat multi-tables :</strong> on combine plusieurs tables via les clés — c'est là qu'interviennent les relations et cardinalités qu'on a définies !
+  </div>
+
+</div><!-- end container -->
+</div><!-- end page cours -->
+
+
+<!-- ════════════════════════════════════
+     PAGE : QCM
+════════════════════════════════════ -->
+<div id="page-qcm" class="page">
+<div class="container">
+
+  <div class="qcm-header">
+    <h2>🧠 QCM — 25 questions</h2>
+    <p>Teste tes connaissances sur tout le cours. Lis bien chaque question !</p>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-info">
+      <span class="q-count" id="q-count">Question 1 / 25</span>
+      <span class="score-live" id="score-live">Score : 0</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:4%"></div>
+    </div>
+  </div>
+
+  <div id="qcm-quiz"><!-- questions injectées ici --></div>
+
+  <div class="results-page" id="results-page">
+    <div class="score-circle">
+      <div class="big-num" id="res-score">0</div>
+      <div class="denom" id="res-denom">/ 25</div>
+    </div>
+    <div class="results-title" id="res-title">Résultats</div>
+    <div class="results-sub" id="res-sub">Voici ton score</div>
+    <div class="results-grid">
+      <div class="result-stat correct-s"><div class="val" id="res-correct">0</div><div class="lbl">Bonnes réponses</div></div>
+      <div class="result-stat wrong-s"><div class="val" id="res-wrong">0</div><div class="lbl">Mauvaises réponses</div></div>
+      <div class="result-stat"><div class="val" id="res-pct">0%</div><div class="lbl">Pourcentage</div></div>
+      <div class="result-stat"><div class="val" id="res-level">—</div><div class="lbl">Niveau</div></div>
+    </div>
+    <div class="review-section" id="review-section"></div>
+    <button class="restart-btn" onclick="restartQCM()">🔄 Recommencer le QCM</button>
+    <button class="go-cours-btn" onclick="showPage('cours')">📖 Revoir le cours</button>
+  </div>
+
+</div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     PAGE : MÉMO
+════════════════════════════════════ -->
+<div id="page-memo" class="page">
+<div class="container">
+
+  <div style="text-align:center;padding:32px 0 20px">
+    <div class="hero-badge">Fiche révision</div>
+    <h2 style="font-size:24px;margin-top:12px">📋 Mémo Bases de Données</h2>
+    <p style="color:var(--muted2);font-size:14px;margin-top:8px">Tous les points clés en un coup d'œil</p>
+  </div>
+
+  <div class="memo-grid">
+    <div class="memo-item">
+      <div class="m-label" style="color:var(--accent)">🗃️ Base de données</div>
+      <p>Ensemble organisé de données. Géré par un <strong style="color:var(--text)">SGBD</strong>. Évite la redondance. Plusieurs utilisateurs simultanés.</p>
+    </div>
+    <div class="memo-item">
+      <div class="m-label" style="color:var(--accent5)">📐 MCD</div>
+      <p>Plan de la base. 5 éléments : <strong style="color:var(--text)">Tables · Champs · Clé primaire · Clé étrangère · Cardinalités</strong></p>
+    </div>
+    <div class="memo-item">
+      <div class="m-label" style="color:var(--accent3)">🔑 Clé primaire</div>
+      <p>Identifiant unique de chaque ligne. <strong style="color:var(--text)">Unique + Non NULL.</strong> Ex : N° auteur, Code client, N° SS</p>
+    </div>
+    <div class="memo-item">
+      <div class="m-label" style="color:var(--accent2)">🔗 Clé étrangère</div>
+      <p>Pointe vers la clé primaire d'une autre table. Côté "<strong style="color:var(--text)">N</strong>" dans une relation. Crée le lien.</p>
+    </div>
+    <div class="memo-item">
+      <div class="m-label" style="color:var(--accent4)">📊 Cardinalités</div>
+      <p><strong style="color:var(--text)">1-N</strong> = le plus fréquent<br><strong style="color:var(--text)">1-1</strong> = cas rare<br><strong style="color:var(--text)">N-N</strong> = table intermédiaire obligatoire !</p>
+    </div>
+    <div class="memo-item">
+      <div class="m-label" style="color:var(--accent)">🛡️ 3 Intégrités</div>
+      <p><strong style="color:var(--text)">Domaine</strong> : bon type de données<br><strong style="color:var(--text)">Clé</strong> : unique et non vide<br><strong style="color:var(--text)">Référentielle</strong> : clé étrangère valide</p>
+    </div>
+    <div class="memo-item">
+      <div class="m-label" style="color:var(--accent2)">📝 Formulaires</div>
+      <p>Interface pour <strong style="color:var(--text)">saisir</strong> des données. Remplit les tables. Vue côté utilisateur.</p>
+    </div>
+    <div class="memo-item">
+      <div class="m-label" style="color:var(--accent3)">🖨️ États</div>
+      <p>Documents <strong style="color:var(--text)">imprimables</strong>. Lisent les tables. Ex : facture, bulletin. Vue côté sortie.</p>
+    </div>
+    <div class="memo-item">
+      <div class="m-label" style="color:var(--accent4)">🔎 SQL</div>
+      <p><strong style="color:var(--text)">SELECT</strong> champs <strong style="color:var(--text)">FROM</strong> table <strong style="color:var(--text)">WHERE</strong> condition. Langage universel d'interrogation.</p>
+    </div>
+    <div class="memo-item">
+      <div class="m-label" style="color:var(--accent5)">🔄 Cascade</div>
+      <p><strong style="color:var(--text)">MAJ cascade</strong> : modif clé primaire → toutes les étrangères se mettent à jour<br><strong style="color:var(--text)">Suppression cascade</strong> : effacer parent → enfants supprimés</p>
+    </div>
+  </div>
+
+  <div style="margin-top:28px">
+    <h3 style="margin-bottom:12px">📌 Règles à ne jamais oublier</h3>
+    <div class="card card-accent"><p>🎯 <strong style="color:var(--text)">Règle clé :</strong> 1 côté clé primaire, N côté clé étrangère. Toujours !</p></div>
+    <div class="card card-green"><p>🎯 <strong style="color:var(--text)">Règle N-N :</strong> dès qu'on a deux tables avec ∞ des deux côtés, il FAUT une table intermédiaire.</p></div>
+    <div class="card card-yellow"><p>🎯 <strong style="color:var(--text)">Règle clé primaire :</strong> elle doit toujours être unique ET non vide (jamais NULL).</p></div>
+    <div class="card card-purple"><p>🎯 <strong style="color:var(--text)">Règle intégrité référentielle :</strong> impossible de supprimer un enregistrement "parent" si des "enfants" y font référence.</p></div>
+  </div>
+
+  <div style="text-align:center;padding:28px 0 0">
+    <button class="restart-btn" onclick="showPage('qcm')" style="max-width:300px">🧠 Lancer le QCM</button>
+  </div>
+
+</div>
+</div>
+
+
+<script>
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  const idx = name === 'cours' ? 0 : name === 'qcm' ? 1 : 2;
+  btns[idx].classList.add('active');
+  window.scrollTo(0, 0);
+  if (name === 'qcm' && !qcmStarted) initQCM();
+}
+
+// ═══════════════════════════════════════
+// DONNÉES QCM
+// ═══════════════════════════════════════
+const questions = [
+  {
+    cat: "Bases de données — Intro",
+    q: "Qu'est-ce qu'une base de données ?",
+    opts: [
+      "Un logiciel de traitement de texte",
+      "Un ensemble structuré de données stockées et organisées",
+      "Un tableur comme Excel",
+      "Un langage de programmation"
+    ],
+    correct: 1,
+    exp: "Une base de données est un ensemble structuré de données apparentées qui modélisent un univers réel. Elle est différente d'un tableur car elle gère les relations entre données, l'intégrité, et plusieurs utilisateurs simultanément."
+  },
+  {
+    cat: "SGBD",
+    q: "Que signifie l'acronyme SGBD ?",
+    opts: [
+      "Système Global de Base de Données",
+      "Système de Gestion de Base de Données",
+      "Service de Gestion de Bases Diverses",
+      "Système de Génération de Base de Données"
+    ],
+    correct: 1,
+    exp: "SGBD = Système de Gestion de Base de Données. C'est le logiciel qui permet de créer, gérer et interroger une base de données. Il permet à plusieurs utilisateurs de travailler simultanément."
+  },
+  {
+    cat: "Historique",
+    q: "Quel est le principal problème que les bases de données ont résolu par rapport aux fichiers séparés ?",
+    opts: [
+      "La taille des fichiers",
+      "La vitesse de l'ordinateur",
+      "La redondance des données",
+      "La mise en page des documents"
+    ],
+    correct: 2,
+    exp: "La redondance = répéter les mêmes infos partout. Avec des fichiers séparés, 'Pierre Dupont' était écrit 50 fois dans 50 fichiers. La base de données l'écrit une seule fois, ce qui facilite les mises à jour."
+  },
+  {
+    cat: "MCD",
+    q: "Que signifie MCD ?",
+    opts: [
+      "Modèle Complet de Données",
+      "Méthode de Construction de Données",
+      "Modèle Conceptuel de Données",
+      "Mode de Contrôle des Données"
+    ],
+    correct: 2,
+    exp: "MCD = Modèle Conceptuel de Données. C'est le plan de la base de données, réalisé avant de créer la vraie base. Comme les plans d'un architecte avant de construire une maison. Méthode utilisée : MERISE."
+  },
+  {
+    cat: "MCD — Éléments",
+    q: "Dans un MCD, combien d'éléments essentiels compte-t-on ?",
+    opts: ["3", "4", "5", "7"],
+    correct: 2,
+    exp: "Un MCD contient 5 éléments : ① Tables ② Champs ③ Clé primaire ④ Clé étrangère ⑤ Cardinalités. Ces 5 éléments permettent de modéliser complètement une base de données."
+  },
+  {
+    cat: "Clé primaire",
+    q: "Quelle est la règle principale de la clé primaire ?",
+    opts: [
+      "Elle peut être vide mais doit être unique",
+      "Elle doit être unique ET non NULL (non vide)",
+      "Elle peut être en doublon si les autres champs diffèrent",
+      "Elle doit toujours être un nombre entier"
+    ],
+    correct: 1,
+    exp: "La clé primaire doit être UNIQUE (pas deux lignes avec la même valeur) et NON NULL (jamais vide). C'est l'intégrité de clé. Exemple : le N° de Sécurité Sociale est unique et ne peut pas être vide."
+  },
+  {
+    cat: "Clé primaire",
+    q: "Lequel de ces champs est le meilleur candidat pour devenir une clé primaire ?",
+    opts: [
+      "Le champ Nom d'une table Client",
+      "Le champ Ville d'une table Client",
+      "Le champ N° Client (numéro attribué automatiquement)",
+      "Le champ Âge d'une table Client"
+    ],
+    correct: 2,
+    exp: "Un N° Client attribué automatiquement est unique pour chaque client et ne sera jamais vide. Le Nom peut avoir des doublons (deux clients 'Martin'), la Ville et l'Âge ne sont pas des identifiants uniques."
+  },
+  {
+    cat: "Clé étrangère",
+    q: "Qu'est-ce qu'une clé étrangère ?",
+    opts: [
+      "Une clé primaire dans une langue étrangère",
+      "Un champ qui pointe vers la clé primaire d'une autre table",
+      "Un champ dont la valeur vient d'un autre pays",
+      "Une deuxième clé primaire dans la même table"
+    ],
+    correct: 1,
+    exp: "La clé étrangère est un champ qui fait référence (pointe vers) la clé primaire d'une autre table. Elle crée le LIEN entre deux tables. Exemple : dans la table Livre, le champ 'N° auteur' est une clé étrangère pointant vers la table Auteur."
+  },
+  {
+    cat: "Cardinalités",
+    q: "Dans une relation 1-N entre Auteur et Livre, où place-t-on la clé étrangère ?",
+    opts: [
+      "Dans la table Auteur (côté 1)",
+      "Dans la table Livre (côté N)",
+      "Dans les deux tables",
+      "Dans une troisième table"
+    ],
+    correct: 1,
+    exp: "La règle d'or : 1 côté clé primaire, N côté clé étrangère. La clé étrangère va toujours côté N. Ici, un auteur peut avoir PLUSIEURS livres (côté N), donc c'est dans la table Livre qu'on met le N° auteur comme clé étrangère."
+  },
+  {
+    cat: "Cardinalités",
+    q: "Quelle cardinalité représente 'Un employé peut travailler dans plusieurs départements ET un département peut avoir plusieurs employés' ?",
+    opts: ["1 - 1", "1 - N", "N - 1", "N - N"],
+    correct: 3,
+    exp: "Quand les deux côtés ont 'plusieurs' (∞), c'est une relation N-N (ou Many-to-Many). C'est le cas le plus complexe : on ne peut pas gérer ça avec une simple clé étrangère. Il faut créer une table intermédiaire !"
+  },
+  {
+    cat: "Relation N-N",
+    q: "Pourquoi une relation N-N nécessite-t-elle une table intermédiaire ?",
+    opts: [
+      "Pour économiser de l'espace disque",
+      "Parce que les SGBD l'exigent toujours",
+      "Parce qu'on ne peut pas mettre une clé étrangère qui pointe vers plusieurs enregistrements à la fois",
+      "Pour respecter la règle de MERISE"
+    ],
+    correct: 2,
+    exp: "Une clé étrangère pointe vers UN enregistrement précis. Si un client peut commander N produits, et un produit peut être commandé par N clients, on ne peut pas stocker ces multiples liens dans une seule colonne. La table intermédiaire (ex: Commande) résout ce problème."
+  },
+  {
+    cat: "Relation N-N",
+    q: "Dans le cas Client - Commande - Produit, qu'est-ce que la table Commande contient ?",
+    opts: [
+      "Seulement le N° de commande",
+      "Seulement les données du client",
+      "Les clés étrangères de Client et Produit, plus des infos propres (date, quantité…)",
+      "Une copie complète des tables Client et Produit"
+    ],
+    correct: 2,
+    exp: "La table intermédiaire (Commande) contient : 🔑 Sa propre clé primaire (N° commande) + 🔗 Clé étrangère Code client + 🔗 Clé étrangère Code produit + Ses propres données (date, quantité, etc.)."
+  },
+  {
+    cat: "Intégrité",
+    q: "Combien y a-t-il de types d'intégrité à respecter dans une base de données ?",
+    opts: ["1", "2", "3", "5"],
+    correct: 2,
+    exp: "Il y a 3 intégrités : 1. Intégrité de DOMAINE (bon type de données) · 2. Intégrité de CLÉ (unique et non vide) · 3. Intégrité RÉFÉRENTIELLE (clé étrangère pointe vers quelque chose qui existe)."
+  },
+  {
+    cat: "Intégrité",
+    q: "L'intégrité de domaine interdit que l'on saisisse quoi dans un champ de type Date ?",
+    opts: [
+      "Une date en format américain",
+      "Du texte comme 'bonjour'",
+      "Une date future",
+      "Une date en 1900"
+    ],
+    correct: 1,
+    exp: "L'intégrité de domaine garantit que chaque champ ne contient que des valeurs valides pour son type. Un champ Date ne peut pas contenir du texte. Le SGBD vérifie automatiquement - contrairement à Excel qui accepte n'importe quoi !"
+  },
+  {
+    cat: "Intégrité référentielle",
+    q: "Avec l'intégrité référentielle activée entre Auteur et Livre, que se passe-t-il si on essaie d'ajouter un livre avec un N° d'auteur qui n'existe pas ?",
+    opts: [
+      "Le livre est ajouté normalement",
+      "Le SGBD crée automatiquement l'auteur manquant",
+      "Le SGBD refuse l'ajout du livre",
+      "Le champ N° auteur est mis à zéro"
+    ],
+    correct: 2,
+    exp: "L'intégrité référentielle interdit d'ajouter un enregistrement dont la clé étrangère pointe vers quelque chose qui n'existe pas. On ne peut pas avoir un livre d'un auteur inexistant ! Le SGBD refuse l'opération."
+  },
+  {
+    cat: "Intégrité — Cascade",
+    q: "Que fait l'option 'Effacer en cascade' dans une relation Auteur-Livre ?",
+    opts: [
+      "Efface tous les auteurs sans livres",
+      "Quand on supprime un auteur, tous ses livres sont automatiquement supprimés",
+      "Quand on supprime un livre, l'auteur est automatiquement supprimé",
+      "Efface les doublons dans les deux tables"
+    ],
+    correct: 1,
+    exp: "Effacer en cascade : supprimer l'enregistrement côté '1' (l'auteur) supprime automatiquement tous les enregistrements liés côté 'N' (ses livres). L'inverse N'est PAS vrai : supprimer un livre ne supprime pas l'auteur."
+  },
+  {
+    cat: "Types de données",
+    q: "Quel type de champ utiliser pour stocker 'Oui, le client est abonné à la newsletter' ?",
+    opts: ["Texte", "Nombre entier", "Oui/Non (booléen)", "Date"],
+    correct: 2,
+    exp: "Pour une information qui ne peut avoir que deux états (abonné / pas abonné, actif / inactif, vrai / faux), on utilise le type Oui/Non (aussi appelé booléen ou case à cocher). C'est plus efficace qu'un champ texte."
+  },
+  {
+    cat: "Types de données",
+    q: "La clé primaire d'une table peut-elle être composée de plusieurs champs ?",
+    opts: [
+      "Non, une clé primaire est toujours un seul champ",
+      "Oui, on appelle ça une clé primaire composite",
+      "Non, sauf dans la table intermédiaire",
+      "Oui, mais seulement si la table a plus de 10 champs"
+    ],
+    correct: 1,
+    exp: "Oui, une clé primaire peut être composée de plusieurs champs. Exemple : dans une table Produit, si on combine Code + Couleur pour identifier un produit unique (ex: 10215 ROSE, 10215 BLEU). On appelle ça une clé primaire composite."
+  },
+  {
+    cat: "Formulaires & États",
+    q: "Quelle est la différence entre un formulaire et un état (rapport) ?",
+    opts: [
+      "Il n'y a aucune différence",
+      "Le formulaire sert à saisir des données, l'état sert à les afficher/imprimer",
+      "Le formulaire est imprimable, l'état est à l'écran",
+      "Le formulaire est pour les nombres, l'état pour le texte"
+    ],
+    correct: 1,
+    exp: "Formulaire : interface pour SAISIR et MODIFIER des données dans les tables (ex: formulaire d'inscription). État/Rapport : document pour AFFICHER et IMPRIMER les données (ex: facture, bulletin de salaire). L'état retranscrit les données des tables."
+  },
+  {
+    cat: "SQL",
+    q: "Que signifie SQL ?",
+    opts: [
+      "Système de Questionnement Logique",
+      "Structured Query Language",
+      "Simple Query List",
+      "Standard Query Logic"
+    ],
+    correct: 1,
+    exp: "SQL = Structured Query Language (Langage de Requête Structuré). C'est le langage standard universel pour interroger les bases de données relationnelles. Tous les SGBD le comprennent : MySQL, Oracle, PostgreSQL, Access, SQL Server..."
+  },
+  {
+    cat: "SQL",
+    q: "Que retourne cette requête SQL : SELECT Nom FROM Client WHERE Ville = 'Paris' ?",
+    opts: [
+      "Tous les champs de tous les clients de Paris",
+      "Seulement le champ Nom des clients dont la Ville est Paris",
+      "Tous les clients sauf ceux de Paris",
+      "Le nombre de clients à Paris"
+    ],
+    correct: 1,
+    exp: "SELECT Nom = on veut seulement le champ Nom · FROM Client = depuis la table Client · WHERE Ville = 'Paris' = seulement les lignes où Ville vaut 'Paris'. Résultat : liste des noms des clients parisiens uniquement."
+  },
+  {
+    cat: "Index",
+    q: "Quel est le risque d'indexer TOUS les champs d'une table ?",
+    opts: [
+      "La base devient plus sécurisée",
+      "Cela supprime les doublons automatiquement",
+      "Les performances se dégradent et la base devient plus lourde",
+      "Cela améliore encore plus les performances"
+    ],
+    correct: 2,
+    exp: "Chaque index ajoute une table virtuelle supplémentaire. Trop d'index = base de données trop lourde = recherches plus lentes. C'est l'exact inverse de l'effet attendu ! L'index est utile avec parcimonie, sur les champs souvent utilisés dans les recherches."
+  },
+  {
+    cat: "MERISE",
+    q: "Dans la méthode MERISE, dans quel ordre se déroulent les étapes ?",
+    opts: [
+      "Conception → MCD → Idée",
+      "Idée → MCD → Base de données → Outils",
+      "Base de données → MCD → Outils → Idée",
+      "Outils → Base de données → MCD → Idée"
+    ],
+    correct: 1,
+    exp: "L'ordre MERISE est : 1. L'Idée/Besoin (analyse) → 2. MCD (modélisation théorique) → 3. Base de données (création sur logiciel) → 4. Outils (formulaires, requêtes, états). On NE crée jamais la base avant d'avoir fait le MCD !"
+  },
+  {
+    cat: "Récap général",
+    q: "Pourquoi un SGBD est-il supérieur à un tableur (Excel) pour gérer des données liées ?",
+    opts: [
+      "Un tableur ne peut pas faire de calculs",
+      "Un tableur ne gère pas les intégrités, les relations entre tables, ni les accès simultanés de plusieurs utilisateurs",
+      "Un tableur ne peut afficher que du texte",
+      "Un SGBD est en réalité moins puissant qu'Excel"
+    ],
+    correct: 1,
+    exp: "Excel ne peut pas gérer nativement : les 3 intégrités (domaine, clé, référentielle), les relations entre tables, les accès simultanés de plusieurs utilisateurs, ni les transactions. C'est précisément pour ça qu'on utilise un SGBD pour des données importantes et liées."
+  },
+  {
+    cat: "Récap général",
+    q: "Dans un MCD, que représente une entité ?",
+    opts: [
+      "Un fichier Excel importé dans la base",
+      "Un objet du monde réel ayant une existence propre (Client, Produit, Auteur...)",
+      "Une requête SQL pré-enregistrée",
+      "Un formulaire de saisie"
+    ],
+    correct: 1,
+    exp: "Une entité (= table dans la vraie base) représente un objet ou concept du monde réel ayant une existence propre. Exemples : Client, Produit, Commande, Auteur, Livre, Employé. Elle correspond à ce qu'on veut stocker dans la base de données."
+  }
+];
+
+// ═══════════════════════════════════════
+// LOGIQUE QCM
+// ═══════════════════════════════════════
+let qcmStarted = false;
+let currentQ = 0;
+let score = 0;
+let answers = [];
+
+function initQCM() {
+  qcmStarted = true;
+  currentQ = 0;
+  score = 0;
+  answers = [];
+  const container = document.getElementById('qcm-quiz');
+  container.innerHTML = '';
+  document.getElementById('results-page').classList.remove('show');
+
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card' + (i === 0 ? ' active' : '');
+    card.id = 'q-' + i;
+
+    const letters = ['A', 'B', 'C', 'D'];
+    const opts = q.opts.map((o, j) => `
+      <button class="option-btn" onclick="selectAnswer(${i}, ${j})" id="opt-${i}-${j}">
+        <span class="option-letter">${letters[j]}</span>
+        <span>${o}</span>
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="q-category">📌 ${q.cat}</div>
+      <div class="q-text">Q${i+1}. ${q.q}</div>
+      <div class="options">${opts}</div>
+      <div class="explanation" id="exp-${i}"></div>
+      <button class="next-btn" id="next-${i}" onclick="nextQ(${i})">${i < questions.length-1 ? 'Question suivante →' : 'Voir les résultats 🎯'}</button>
+    `;
+    container.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+function selectAnswer(qIdx, optIdx) {
+  const q = questions[qIdx];
+  const isCorrect = optIdx === q.correct;
+  answers[qIdx] = { selected: optIdx, correct: q.correct, isCorrect };
+
+  if (isCorrect) score++;
+
+  // Disable all options
+  for (let j = 0; j < q.opts.length; j++) {
+    const btn = document.getElementById(`opt-${qIdx}-${j}`);
+    btn.disabled = true;
+    if (j === q.correct) btn.classList.add('correct');
+    else if (j === optIdx && !isCorrect) btn.classList.add('wrong');
+  }
+
+  // Show explanation
+  const exp = document.getElementById(`exp-${qIdx}`);
+  exp.innerHTML = `<strong>${isCorrect ? '✅ Bonne réponse !' : '❌ Mauvaise réponse...'}</strong><br>${q.exp}`;
+  exp.className = 'explanation show' + (isCorrect ? '' : ' wrong-exp');
+
+  // Show next button
+  document.getElementById(`next-${qIdx}`).classList.add('show');
+
+  updateProgress();
+}
+
+function nextQ(qIdx) {
+  document.getElementById('q-' + qIdx).classList.remove('active');
+  currentQ++;
+
+  if (currentQ < questions.length) {
+    document.getElementById('q-' + currentQ).classList.add('active');
+    updateProgress();
+    window.scrollTo(0, 0);
+  } else {
+    showResults();
+  }
+}
+
+function updateProgress() {
+  const total = questions.length;
+  const done = answers.filter(a => a !== undefined).length;
+  const pct = Math.round(((currentQ) / total) * 100) + 4;
+  document.getElementById('progress-fill').style.width = Math.min(pct, 100) + '%';
+  document.getElementById('q-count').textContent = `Question ${currentQ + 1} / ${total}`;
+  document.getElementById('score-live').textContent = `Score : ${score}`;
+}
+
+function showResults() {
+  document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('q-count').textContent = `Terminé !`;
+  document.getElementById('score-live').textContent = `Score final : ${score}`;
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const wrong = total - score;
+
+  let title, sub;
+  if (pct >= 90) { title = '🏆 Excellent !'; sub = 'Tu maîtrises parfaitement les bases de données !'; }
+  else if (pct >= 75) { title = '🎉 Très bien !'; sub = 'Tu as bien compris l\'essentiel. Quelques révisions sur les points ratés !'; }
+  else if (pct >= 60) { title = '👍 Bien !'; sub = 'Bonne base. Relis les chapitres sur tes points faibles.'; }
+  else if (pct >= 40) { title = '📚 À revoir'; sub = 'Reprends le cours, surtout les cardinalités et l\'intégrité.'; }
+  else { title = '💪 Continue !'; sub = 'Relis tout le cours et recommence. Tu vas y arriver !'; }
+
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-denom').textContent = '/ ' + total;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent = sub;
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-pct').textContent = pct + '%';
+
+  const levels = [{t:40,'l':'Débutant 🌱'},{t:60,'l':'En progrès 📚'},{t:75,'l':'Intermédiaire 👍'},{t:90,'l':'Avancé 🎯'},{t:101,'l':'Expert 🏆'}];
+  document.getElementById('res-level').textContent = levels.find(l => pct < l.t).l;
+
+  // Bilan détaillé des mauvaises réponses
+  const wrongOnes = answers.map((a, i) => ({...a, i})).filter(a => !a.isCorrect);
+  let reviewHTML = '';
+  if (wrongOnes.length > 0) {
+    reviewHTML = `<h3 style="margin-bottom:12px;color:var(--text)">📋 Points à revoir (${wrongOnes.length})</h3>`;
+    wrongOnes.forEach(a => {
+      const q = questions[a.i];
+      reviewHTML += `
+        <div class="review-item r-wrong">
+          <div class="r-q">Q${a.i+1}. ${q.q}</div>
+          <div class="r-your">Ta réponse : ${q.opts[a.selected]}</div>
+          <div class="r-good">✅ Bonne réponse : ${q.opts[a.correct]}</div>
+          <div class="r-exp">${q.exp}</div>
+        </div>`;
+    });
+  } else {
+    reviewHTML = `<div style="text-align:center;padding:16px;color:var(--accent2);font-weight:600">🎊 Aucune erreur ! Parfait !</div>`;
+  }
+  document.getElementById('review-section').innerHTML = reviewHTML;
+
+  const resultsEl = document.getElementById('results-page');
+  resultsEl.classList.add('show');
+  setTimeout(() => window.scrollTo({top: resultsEl.offsetTop - 60, behavior: 'smooth'}), 100);
+}
+
+function restartQCM() {
+  qcmStarted = false;
+  initQCM();
+  window.scrollTo(0, 0);
+}
+
+// Init au chargement
+window.addEventListener('load', () => {
+  initQCM();
+  qcmStarted = true;
+});
+</script>
+</body>
+</html>
